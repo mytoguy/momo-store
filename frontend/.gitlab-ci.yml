@@ -1,0 +1,31 @@
+stages:
+  - build
+  - release
+  - deploy
+variables:
+    NODE_ENV: production
+    VUE_APP_API_URL: http://localhost:8081 
+
+build:
+  stage: build
+  image:
+    name: node:16-alpine
+  script:
+    - cd frontend
+    - npm install
+    #- npm run serve
+    - npm run build
+
+build-frontend:
+  stage: build-frontend
+  image: node:20-alpine
+  when: manual
+  script:
+    - npm ci
+    - npm run build  # НЕ serve! Создает dist/
+  artifacts:
+    paths: [dist/]
+    expire_in: 1 hour
+  cache:
+    paths: [node_modules/]
+  
