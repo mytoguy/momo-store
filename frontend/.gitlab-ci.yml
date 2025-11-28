@@ -2,7 +2,9 @@ stages:
   - build
   - release
   - deploy
-
+variables:
+    NODE_ENV: production
+    VUE_APP_API_URL: http://localhost:8081 
 
 build:
   stage: build
@@ -11,23 +13,4 @@ build:
   script:
     - cd frontend
     - npm install
-    - ls -la
-    - cat package.json
     - npm run serve
-    - ls -la
-  variables:
-    NODE_ENV: production
-    VUE_APP_API_URL: http://localhost:8081 
-build-frontend:
-  variables:
-      NODE_ENV: production
-      VUE_APP_API_URL: http://localhost:8081 
-  stage: build
-  image: node:20-alpine
-  script:
-    - cd frontend
-    - npm ci
-    - ls -la
-    - cat package.json
-    - npm run serve
-    
