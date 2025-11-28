@@ -27,8 +27,9 @@ build-frontend:
   script:
     - cd frontend
     - npm ci
-    - cat package.json | grep -i vue 
-    - npm run build  # НЕ serve! Создает dist/
+    - ./node_modules/.bin/vue-cli-service build
+    #- cat package.json | grep -i vue 
+    #- npm run build  # НЕ serve! Создает dist/
   artifacts:
     paths: [dist/]
     expire_in: 1 hour
