@@ -13,7 +13,9 @@ build:
   script:
     - cd frontend
     - npm install
-    - npm run build 
+    - npm run serve
+
+
 
 build-frontend:
   stage: build
