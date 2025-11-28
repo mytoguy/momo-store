@@ -14,7 +14,8 @@ build:
     - cd frontend
     - npm install
     - cat package.json | grep -i vue 
-    - npx vue-cli-service@4.5.0 build  
+    #- npx vue-cli-service@4.5.0 build  
+    - ./node_modules/.bin/vue-cli-service build
     #- npm run serve
     #- cat package.json | grep -i vue 
     #- npm run build
