@@ -17,7 +17,7 @@ build:
     - npm run build
 
 build-frontend:
-  stage: build-frontend
+  stage: build
   image: node:20-alpine
   when: manual
   script:
