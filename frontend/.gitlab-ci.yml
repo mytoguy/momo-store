@@ -14,7 +14,6 @@ build:
     - cd frontend
     - npm install
     - npm run serve
-
 build-frontend:
   stage: build
   image: node:20-alpine
@@ -22,7 +21,7 @@ build-frontend:
   script:
     - cd frontend
     - npm ci
-    - npm run build 
+    - npm run serve
     paths: [dist/]
     expire_in: 1 hour
   cache:
