@@ -13,14 +13,15 @@ build:
   script:
     - cd frontend
     - npm install
+    - ls -la
     - npm run serve
     - ls -la
 build-frontend:
   stage: build
   image: node:20-alpine
-  when: manual
   script:
     - cd frontend
     - npm ci
+    - ls -la
     - npm run serve
     
