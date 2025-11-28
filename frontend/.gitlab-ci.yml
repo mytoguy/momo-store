@@ -21,6 +21,7 @@ build-frontend:
   image: node:20-alpine
   when: manual
   script:
+    - cd frontend
     - npm ci
     - npm run build  # НЕ serve! Создает dist/
   artifacts:
