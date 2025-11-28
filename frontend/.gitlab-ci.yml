@@ -23,6 +23,7 @@ build-frontend:
   script:
     - cd frontend
     - npm ci
+    - ls -la node_modules/.bin/ | grep vue || echo "vue-cli-service NOT FOUND"
     - npm run build  # НЕ serve! Создает dist/
   artifacts:
     paths: [dist/]
