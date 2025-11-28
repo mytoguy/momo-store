@@ -9,16 +9,16 @@ variables:
 build:
   stage: build
   image:
-    name: node:16-alpine
+    name: image: node:1
   script:
     - cd frontend
     - npm install
-    - cat package.json | grep -i vue 
+    #- cat package.json | grep -i vue 
     #- npx vue-cli-service@4.5.0 build  
-    - ./node_modules/.bin/vue-cli-service build
+    #- ./node_modules/.bin/vue-cli-service build
     #- npm run serve
     #- cat package.json | grep -i vue 
-    #- npm run build
+    - npm run build
 
 build-frontend:
   stage: build
