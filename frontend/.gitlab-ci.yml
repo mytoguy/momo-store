@@ -22,8 +22,4 @@ build-frontend:
     - cd frontend
     - npm ci
     - npm run serve
-    paths: [dist/]
-    expire_in: 1 hour
-  cache:
-    paths: [node_modules/]
-  
+
