@@ -13,8 +13,9 @@ build:
   script:
     - cd frontend
     - npm install
-    - npm run serve
     - cat package.json | grep -i vue 
+    - npm run serve
+    #- cat package.json | grep -i vue 
     #- npm run build
 
 build-frontend:
@@ -24,7 +25,7 @@ build-frontend:
   script:
     - cd frontend
     - npm ci
-    
+    - cat package.json | grep -i vue 
     - npm run build  # НЕ serve! Создает dist/
   artifacts:
     paths: [dist/]
