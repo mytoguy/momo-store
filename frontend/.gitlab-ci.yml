@@ -9,16 +9,11 @@ variables:
 build:
   stage: build
   image:
-    name: node:16
+    name: node:16-alpine
   script:
     - cd frontend
     - npm install
-    #- cat package.json | grep -i vue 
-    #- npx vue-cli-service@4.5.0 build  
-    #- ./node_modules/.bin/vue-cli-service build
-    #- npm run serve
-    #- cat package.json | grep -i vue 
-    - npm run build
+    - npm run build 
 
 build-frontend:
   stage: build
@@ -27,10 +22,7 @@ build-frontend:
   script:
     - cd frontend
     - npm ci
-    - ./node_modules/.bin/vue-cli-service build
-    #- cat package.json | grep -i vue 
-    #- npm run build  # НЕ serve! Создает dist/
-  artifacts:
+    - npm run build 
     paths: [dist/]
     expire_in: 1 hour
   cache:
