@@ -9,7 +9,7 @@ variables:
 build:
   stage: build
   image:
-    name: image: node:1
+    name: node:16
   script:
     - cd frontend
     - npm install
