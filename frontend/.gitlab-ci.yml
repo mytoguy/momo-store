@@ -15,8 +15,6 @@ build:
     - npm install
     - npm run serve
 
-
-
 build-frontend:
   stage: build
   image: node:20-alpine
