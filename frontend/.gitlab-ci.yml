@@ -12,5 +12,7 @@ build:
     name: node:16-slim
   script:
     - cd frontend
-    - npm ci          
+    - ls -la
+    - npm ci      
+    - ls -la     
     - npm run build
