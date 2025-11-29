@@ -13,4 +13,4 @@ build:
   script:
     - cd frontend
     - npm install
-    - npm run build
+    - $NODE_ENVnpm run build
