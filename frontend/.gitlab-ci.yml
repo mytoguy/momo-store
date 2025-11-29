@@ -12,5 +12,5 @@ build:
     name: node:16-slim
   script:
     - cd frontend
-    - npm install
-    - $NODE_ENV npm run build
+    - npm ci          
+    - npm run build
