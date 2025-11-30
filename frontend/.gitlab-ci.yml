@@ -15,6 +15,6 @@ build:
     - npm ci      
     - ls -la node_modules
     # Автоматическое исправление со сломанными изменениями
-    - npm audit fix --force
+    - npm audit
 
     - npm run build
