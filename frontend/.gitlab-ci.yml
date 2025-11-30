@@ -14,5 +14,6 @@ build:
     - cd frontend
     - ls -la
     - npm ci      
-    - ls -la     
+    - ls -la node_modules
+    - npm audit fix
     - npm run build
