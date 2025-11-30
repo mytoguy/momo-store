@@ -12,8 +12,9 @@ build:
     name: node:16-slim
   script:
     - cd frontend
-    - ls -la
     - npm ci      
     - ls -la node_modules
-    - npm audit fix
+    # Автоматическое исправление со сломанными изменениями
+    - npm audit fix --force
+
     - npm run build
