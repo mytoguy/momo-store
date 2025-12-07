@@ -6,7 +6,7 @@ stages:
 variables:
   REGISTRY:
   DOCKER_DRIVER:
-
+#
 build-backend:
   stage: build
   image: docker:20.10
