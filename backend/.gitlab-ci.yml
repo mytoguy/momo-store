@@ -57,6 +57,7 @@ deploy:
     - chmod 644 ~/.ssh/known_hosts
   script:
     - echo "VERSION=${VERSION}" > deploy.env
+    - echo "CI_REGISTRY_IMAG}=${CI_REGISTRY_IMAGE}" > deploy.env
     - scp deploy.env docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/
     - ssh ${DEV_USER}@${DEV_HOST} "
         cd /opt/momo-store &&
