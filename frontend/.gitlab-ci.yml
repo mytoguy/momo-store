@@ -1,46 +1,66 @@
+cache:
+  paths:
+    - frontend/node_modules/
+
+variables:
+  VERSION: ${CI_PIPELINE_ID}
+  DOCKER_DRIVER: overlay2
+
 stages:
   - build
   - release
   - deploy
 
-#
-build-frontend:
+# 🔨 Build через Docker (npm внутри контейнера)
+build:
   stage: build
-  image: docker:20.10
+  image: docker:24.0.7-alpine3.19
   services:
-    - docker:20.10-dind
-  script:
-    - docker build -t $CI_REGISTRY:$CI_COMMIT_SHA ./frontend
-    - docker tag $CI_REGISTRY:$CI_COMMIT_SHA $CI_REGISTRY:latest
-  artifacts:
-    reports:
-      dotenv: frontend.env
- 
-
-release-frontend:
-  stage: release
-  image: docker:20.10
-  services:
-    - docker:20.10-dind
-  script:
-    - echo "$YANDEXCLOUD_DOCKER_PASSWORD" | docker login -u oauth --password-stdin cr.yandex
-    - docker push $REGISTRY:$CI_COMMIT_SHA
-    - docker push $REGISTRY:latest
-  dependencies:
-    - build-frontend
- 
-
-
-deploy-frontend:
-  stage: deploy
-  image: alpine:latest
+    - docker:24.0.7-dind
   before_script:
-    - apk add --no-cache docker-compose bash curl
+    - docker info
   script:
-    - echo "$COMPOSE_SSH_KEY" > ssh_key && chmod 600 ssh_key
-    - ssh-keyscan -H $COMPOSE_HOST >> ~/.ssh/known_hosts
-    - scp -i ssh_key -o StrictHostKeyChecking=no docker-compose.frontend.yml $COMPOSE_HOST:/tmp/
-    - ssh -i ssh_key $COMPOSE_HOST "cd /opt/momo-store && docker-compose -f /tmp/docker-compose.frontend.yml pull frontend && docker-compose -f /tmp/docker-compose.frontend.yml up -d frontend"
+    - docker build -t momo-frontend:build ./frontend
+    - docker run --rm -v $(pwd)/frontend/dist:/dist momo-frontend:build ls -la /app/dist/
+  artifacts:
+    paths:
+      - frontend/dist/
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+# 📦 Release через Kaniko (из Docker context)
+release:
+  stage: release
+  image: gcr.io/kaniko-project/executor:v1.9.0-debug
+  entrypoint: [""]
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context "${CI_PROJECT_DIR}/frontend" --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile" --destination "${CI_REGISTRY_IMAGE}/momo-frontend:${VERSION}" --cache=true
+  dependencies:
+    - build
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+
+# 🚀 Deploy (ваш код без изменений)
+deploy:
+  stage: deploy
+  image: docker:24.0.7-alpine3.19
   environment:
-    name: production
-  
+    name: production/momo-frontend
+  when: manual
+  before_script:
+    - apk add docker-cli-compose openssh-client bash
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 600 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+    - docker context create remote --description "remote ssh" --docker "host=ssh://${DEV_USER}@${DEV_HOST}"
+  script:
+    - echo "VERSION=${VERSION}" >> deploy.env
+    - echo "VUE_APP_API_URL=http://localhost:8081" >> deploy.env
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker --context remote compose --env-file deploy.env up frontend -d --pull "always" --force-recreate
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
