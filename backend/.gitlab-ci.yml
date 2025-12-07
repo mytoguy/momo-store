@@ -74,5 +74,5 @@ deploy:
       docker-compose --env-file deploy.env up -d backend &&
       docker ps
     "
-    #- bash backend/deploy.sh
+   
  
