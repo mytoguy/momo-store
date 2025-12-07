@@ -31,7 +31,7 @@ release:
 deploy:
   stage: deploy
   image: alpine:3.18
-   # when: manual
+  # when: manual
   before_script:
     - apk add openssh-client bash docker-compose
     - mkdir -p ~/.ssh && chmod 700 ~/.ssh 
