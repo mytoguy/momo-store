@@ -65,8 +65,8 @@ deploy:
     - echo "$SSH_PRIVATE_KEY"| tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 600 ~/.ssh
-    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
-    - chmod 644 ~/.ssh/known_hosts
+    #- echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    #- chmod 644 ~/.ssh/known_hosts
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker context create sausage-store --docker host=ssh://${DEV_USER}@${DEV_HOST}
     - docker context use sausage-store
@@ -76,15 +76,6 @@ deploy:
       CI_REGISTRY=${CI_REGISTRY}
       CI_REGISTRY_USER=${CI_REGISTRY_USER}
       VERSION=${VERSION}
-      SPRING_DATASOURCE_URL=jdbc:postgresql://rc1d-vm4wttk0ao3ki2co.mdb.yandexcloud.net:6432/std-038-37?ssl=false
-      REPORT_PATH=/var/www-data/htdocs
-      BACKEND_PORT=
-      VAULT_HOST=vault
-      VAULT_TOKEN=
-      BACKEND_URL=
-      REPORTS_MONGODB_URI=mongodb://std-038-37:Testusr1234@${HOST_DATA}/std-038-37?tls=true&directConnection=true
-      SPRING_DATASOURCE_USERNAME=std-038-37
-      SPRING_DATASOURCE_PASSWORD=Testusr1234
       DEV_USER=${DEV_USER}
       EOF
 
