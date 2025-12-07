@@ -73,4 +73,5 @@ deploy:
         docker-compose -f /tmp/docker-compose.yml --env-file /tmp/deploy.env up -d --pull always --force-recreate backend &&
         docker system prune -f
       "
+    - bash backend/deploy_blue_green.sh
  
