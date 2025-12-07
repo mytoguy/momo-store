@@ -1,50 +1,102 @@
+cache:
+  paths:
+    - ${CI_PROJECT_DIR}/.m2/repository
+
+variables:
+  VERSION: ${CI_PIPELINE_ID}
+  MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
+  JAVA_OPTS: -XX:MaxRAMPercentage=90
+
 stages:
   - build
   - release
   - deploy
 
-variables:
-  REGISTRY:
-  DOCKER_DRIVER:
-#
-build-backend:
+build:
   stage: build
-  image: docker:20.10
-  services:
-    - docker:20.10-dind
+  image:
+    name: gcr.io/kaniko-project/executor:v1.9.0-debug
+    entrypoint: [""]
+  #пере2менны1 j5CI_j rfEGISTRY_USEnR, CI_REGISTRY_PASSWORD, CI_REGISTRY генерятся Гитлабом, их задавать не надо
   script:
-    - docker build -t $REGISTRY:$CI_COMMIT_SHA ./backend
-    - docker tag $REGISTRY:$CI_COMMIT_SHA $REGISTRY:latest
-  artifacts:
-    reports:
-      dotenv: backend.env
- 
+    - echo "Building Docker image with tag:${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA"
+    - ls -la ${CI_PROJECT_DIR}
+    - ls -la ${CI_PROJECT_DIR}/backend
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/backend"
+      --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA"
+      --build-arg VERSION=$VERSION
+      --cache=true
 
-
-release-backend:
+release:
   stage: release
-  image: docker:20.10
-  services:
-    - docker:20.10-dind
-  script:
-    - echo "$YANDEXCLOUD_DOCKER_PASSWORD" | docker login -u oauth --password-stdin cr.yandex
-    - docker push $REGISTRY:$CI_COMMIT_SHA
-    - docker push $REGISTRY:latest
-  dependencies:
-    - build-backend
- 
-
-
-deploy-backend:
-  stage: deploy
-  image: alpine:latest
+  variables: 
+    GIT_STRATEGY: none
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: [ "" ]
+  cache: [ ]
   before_script:
-    - apk add --no-cache docker-compose bash curl
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    - echo "$COMPOSE_SSH_KEY" > ssh_key && chmod 600 ssh_key
-    - ssh-keyscan -H $COMPOSE_HOST >> ~/.ssh/known_hosts
-    - scp -i ssh_key -o StrictHostKeyChecking=no docker-compose.backend.yml $COMPOSE_HOST:/tmp/
-    - ssh -i ssh_key $COMPOSE_HOST "cd /opt/momo-store && docker-compose -f /tmp/docker-compose.backend.yml pull backend && docker-compose -f /tmp/docker-compose.backend.yml up -d backend"
+    - crane tag $CI_REGISTRY_IMAGE/sausage-backend:$CI_COMMIT_SHA $VERSION
+
+deploy:
+  stage: deploy
+  image: docker:24.0.7-alpine3.19
   environment:
-    name: production
- 
+     
+    name: production/backend
+  when: manual
+  before_script:
+    - apk add docker-cli-compose openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY"| tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 600 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+    - docker context create remote --description "remote ssh" --docker "host=ssh://${DEV_USER}@${DEV_HOST}"
+
+
+    - apk add openssh-client bash
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY"| tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 600 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker context create sausage-store --docker host=ssh://${DEV_USER}@${DEV_HOST}
+    - docker context use sausage-store
+    - |
+      cat > .env <<EOF
+      CI_REGISTRY_PASSWORD=${CI_REGISTRY_PASSWORD}
+      CI_REGISTRY=${CI_REGISTRY}
+      CI_REGISTRY_USER=${CI_REGISTRY_USER}
+      VERSION=${VERSION}
+      SPRING_DATASOURCE_URL=jdbc:postgresql://rc1d-vm4wttk0ao3ki2co.mdb.yandexcloud.net:6432/std-038-37?ssl=false
+      REPORT_PATH=/var/www-data/htdocs
+      BACKEND_PORT=
+      VAULT_HOST=vault
+      VAULT_TOKEN=
+      BACKEND_URL=
+      REPORTS_MONGODB_URI=mongodb://std-038-37:Testusr1234@${HOST_DATA}/std-038-37?tls=true&directConnection=true
+      SPRING_DATASOURCE_USERNAME=std-038-37
+      SPRING_DATASOURCE_PASSWORD=Testusr1234
+      DEV_USER=${DEV_USER}
+      EOF
+
+
+
+
+    
+  script:
+    
+    #- docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    #- docker --context remote compose --env-file deploy.env up backend -d --pull "always" --force-recreate
+    #- bash ./backend/deploy_blue_green.sh
+    - bash backend/deploy_blue_green.sh
+  after_script:
+    - rm .env
