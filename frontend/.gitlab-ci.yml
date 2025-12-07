@@ -24,8 +24,7 @@ build:
   script:
     - docker build -t momo-frontend:build ./frontend
     - docker run --rm momo-frontend:build ls -la /usr/share/nginx/html/
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+ 
 
  
 
