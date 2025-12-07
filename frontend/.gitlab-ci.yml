@@ -43,8 +43,10 @@ deploy:
     - echo "VUE_APP_API_URL=http://localhost:8081" >> deploy.env
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - scp -o StrictHostKeyChecking=no deploy.env docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/
-    - ssh -o StrictHostKeyChecking=no ${DEV_USER}@${DEV_HOST} "
-        cd /opt/momo-store &&
-        docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY &&
-        docker-compose -f /tmp/docker-compose.yml --env-file /tmp/deploy.env up -d --pull always --force-recreate frontend
+    - ssh ${DEV_USER}@${DEV_HOST} "
+        cd /tmp/ &&
+        docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
+        docker-compose --env-file deploy.env pull frontend &&
+        docker-compose --env-file deploy.env up -d --force-recreate frontend &&
+        docker ps
       "
