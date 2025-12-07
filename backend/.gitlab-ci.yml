@@ -85,9 +85,9 @@ deploy:
     
   script:
     
-    #- docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
-    #- docker --context remote compose --env-file deploy.env up backend -d --pull "always" --force-recreate
-    #- bash ./backend/deploy_blue_green.sh
-    - bash backend/deploy_blue_green.sh
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker --context remote compose --env-file deploy.env up backend -d --pull "always" --force-recreate
+   
+    
   after_script:
     - rm .env
