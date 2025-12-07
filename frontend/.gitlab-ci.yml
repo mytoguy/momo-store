@@ -31,8 +31,10 @@ release:
 deploy:
   stage: deploy
   image: alpine:3.18
+   # when: manual
   before_script:
     - apk add openssh-client bash docker-compose
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh 
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
