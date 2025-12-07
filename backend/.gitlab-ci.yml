@@ -68,7 +68,7 @@ deploy:
       EOF
     - scp deploy.env docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/
     - |
-    ssh ${DEV_USER}@${DEV_HOST} "
+      ssh ${DEV_USER}@${DEV_HOST} "
       cd /tmp &&
       echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin '$CI_REGISTRY' &&
       docker-compose --env-file deploy.env up -d backend &&
