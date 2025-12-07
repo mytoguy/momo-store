@@ -65,5 +65,4 @@ deploy:
         docker-compose -f /tmp/docker-compose.backend.yml --env-file /tmp/deploy.env up -d --pull always --force-recreate backend &&
         docker system prune -f
       "
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+ 
