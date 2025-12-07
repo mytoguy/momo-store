@@ -70,8 +70,9 @@ deploy:
     - ssh ${DEV_USER}@${DEV_HOST} "
         cd /tmp/ &&
         docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
-        docker-compose --env-file deploy.env up -d --pull=always --force-recreate backend &&
-        docker system prune -f
+        docker-compose --env-file deploy.env pull backend &&
+        docker-compose --env-file deploy.env up -d --force-recreate backend &&
+        docker ps
       "
    
     #- bash backend/deploy.sh
