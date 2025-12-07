@@ -3,10 +3,6 @@ stages:
   - release
   - deploy
 
-variables:
-  REGISTRY: 
-  DOCKER_DRIVER: 
-
 #
 build-frontend:
   stage: build
@@ -14,8 +10,8 @@ build-frontend:
   services:
     - docker:20.10-dind
   script:
-    - docker build -t $REGISTRY:$CI_COMMIT_SHA ./frontend
-    - docker tag $REGISTRY:$CI_COMMIT_SHA $REGISTRY:latest
+    - docker build -t $CI_REGISTRY:$CI_COMMIT_SHA ./frontend
+    - docker tag $CI_REGISTRY:$CI_COMMIT_SHA $CI_REGISTRY:latest
   artifacts:
     reports:
       dotenv: frontend.env
