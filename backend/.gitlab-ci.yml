@@ -66,13 +66,12 @@ deploy:
       DB_URI=mongodb://std-038-37:Testusr1234@rs01/rc1d-f7m5q8c86biflt0f.mdb.yandexcloud.net:27018/std-038-37?tls=true
       VUE_APP_API_URL=http://localhost:8081
       EOF
-    - scp deploy.env docker-compose.yml ${DEV_USER}@${DEV_HOST}:/opt/momo-store/
+    - scp deploy.env docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/
     - ssh ${DEV_USER}@${DEV_HOST} "
-      sudo mkdir -p /opt/momo-store && sudo chown artas:artas /opt/momo-store &&
-      echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin '$CI_REGISTRY' &&
-      cd /opt/momo-store &&
-      docker-compose --env-file deploy.env up -d backend &&
-      docker ps
-    "
+        cd /tmp/ &&
+        docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
+        docker-compose -f docker-compose.yml --env-file deploy.env up -d --pull always --force-recreate backend &&
+        docker system prune -f
+      "
     #- bash backend/deploy.sh
  
