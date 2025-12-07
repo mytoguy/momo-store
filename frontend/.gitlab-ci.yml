@@ -5,8 +5,10 @@ cache:
 variables:
   VERSION: ${CI_PIPELINE_ID}
   DOCKER_DRIVER: overlay2
-  DOCKER_HOST: tcp://docker:2376
-  DOCKER_TLS_CERTDIR: "/certs"
+  DOCKER_HOST: tcp://docker:2376        # ✅ Порт dind
+  DOCKER_TLS_CERTDIR: "/certs"          # ✅ Отключить TLS
+  DOCKER_CERT_PATH: ""                  # ✅ Без сертификатов
+  DOCKER_TLS_VERIFY: 0                  # ✅ Без проверки
 
 stages:
   - build
@@ -15,16 +17,19 @@ stages:
 
 build:
   stage: build
-  image: docker:24.0.7-alpine3.19    # ✅ Docker CLI
+  image: docker:24.0.7-alpine3.19
   services:
-    - name: docker:24.0.7-dind        # ✅ Docker daemon
+    - name: docker:24.0.7-dind
       alias: docker
+      command: ["--tls=false", "-H=0.0.0.0"]  # ✅ КРИТИЧНО!
   before_script:
-    - docker info                    # ✅ Проверка dind
+    - apk add --no-cache curl
+    - docker info
+    - curl -v telnet://docker:2376 || echo "Port NOT open"
   script:
     - docker build -t momo-frontend:build ./frontend
-    - docker run --rm momo-frontend:build ls -la /usr/share/nginx/html/
- 
+    - docker run --rm momo-frontend:build nginx -t
+
+
 
  
-
