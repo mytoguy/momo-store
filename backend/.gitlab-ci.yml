@@ -58,11 +58,11 @@ deploy:
   script:
     - echo "VERSION=${VERSION}" > deploy.env
     - echo "DB_URI=mongodb://std-038-37:Testusr1234@rs01/rc1d-f7m5q8c86biflt0f.mdb.yandexcloud.net:27018/std-038-37?tls=true" >> deploy.env
-    - scp deploy.env docker-compose.backend.yml ${DEV_USER}@${DEV_HOST}:/tmp/
+    - scp deploy.env docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/
     - ssh ${DEV_USER}@${DEV_HOST} "
         cd /opt/sausage-store &&
         docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
-        docker-compose -f /tmp/docker-compose.backend.yml --env-file /tmp/deploy.env up -d --pull always --force-recreate backend &&
+        docker-compose -f /tmp/docker-compose.yml --env-file /tmp/deploy.env up -d --pull always --force-recreate backend &&
         docker system prune -f
       "
  
