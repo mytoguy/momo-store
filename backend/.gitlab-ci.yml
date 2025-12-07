@@ -67,12 +67,12 @@ deploy:
       VUE_APP_API_URL=http://localhost:8081
       EOF
     - scp deploy.env docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/
-    - |
-    ssh ${DEV_USER}@${DEV_HOST} "
-      cd /tmp &&
-      echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin '$CI_REGISTRY' &&
-      docker-compose --env-file deploy.env up -d --pull=always --force-recreate backend &&
-      docker ps
-    "
+    - ssh ${DEV_USER}@${DEV_HOST} "
+        cd /tmp/ &&
+        docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
+        docker-compose --env-file deploy.env up -d --pull=always --force-recreate backend &&
+        docker system prune -f
+      "
+   
     #- bash backend/deploy.sh
  
