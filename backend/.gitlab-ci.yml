@@ -18,8 +18,7 @@ build-backend:
   artifacts:
     reports:
       dotenv: backend.env
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+ 
 
 
 release-backend:
@@ -33,8 +32,7 @@ release-backend:
     - docker push $REGISTRY:latest
   dependencies:
     - build-backend
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+ 
 
 
 deploy-backend:
@@ -49,5 +47,4 @@ deploy-backend:
     - ssh -i ssh_key $COMPOSE_HOST "cd /opt/momo-store && docker-compose -f /tmp/docker-compose.backend.yml pull backend && docker-compose -f /tmp/docker-compose.backend.yml up -d backend"
   environment:
     name: production
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+ 
