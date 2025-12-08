@@ -4,10 +4,17 @@ services:
     image: ${CI_REGISTRY_IMAGE}/momo-backend:${VERSION}
     ports:
       - "8081:8081"
+    networks:
+      - monitoring
 
   frontend:
     image: ${CI_REGISTRY_IMAGE}/momo-frontend:${VERSION}
     ports:
       - "8080:80"
-    #depends_on:
-      #- backend
+    networks:
+      - monitoring 
+
+networks:
+  monitoring:
+    external: true
+

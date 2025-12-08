@@ -75,5 +75,4 @@ deploy:
         docker ps
       "
    
-    #- bash backend/deploy.sh
- 
+   

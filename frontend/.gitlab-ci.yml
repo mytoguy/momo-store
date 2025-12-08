@@ -27,7 +27,7 @@ release:
   script:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor --context "${CI_PROJECT_DIR}/frontend" --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile" --destination "${CI_REGISTRY_IMAGE}/momo-frontend:${VERSION}" --cache=true  
-#1234j57fe2c
+#1234jf57fe2c
 deploy:
   stage: deploy
   image: alpine:3.18
