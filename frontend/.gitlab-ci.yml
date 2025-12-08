@@ -55,6 +55,6 @@ deploy:
         docker-compose --env-file deploy.env pull frontend &&
         docker network create monitoring || true &&
         docker rm -f \$(docker ps -aq --filter name=tmp_frontend_1) >/dev/null 2>&1 || true &&
-        docker-compose --env-file deploy.env up -d --force-recreate frontend &&
+        docker-compose --env-file deploy.env up -d frontend &&
         docker ps
       "
