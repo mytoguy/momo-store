@@ -71,7 +71,7 @@ deploy:
         cd /tmp/ &&
         docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
         docker-compose --env-file deploy.env pull backend &&
-        docker-compose --env-file deploy.env up -d --force-recreate backend &&
+        docker-compose --env-file deploy.env up -d backend &&
         docker ps
       "
    
