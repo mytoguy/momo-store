@@ -39,7 +39,7 @@ docker-compose up -d
 
 Web UI:
 
-- Каталог: <http://158.160.196.209:8080/catalog>  
+- Главная: <http://158.160.196.209:8080/catalog>  
 - Главная: <http://158.160.196.209:8080>
 
 ## Monitoring
