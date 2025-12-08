@@ -1,0 +1,60 @@
+cache:
+  paths:
+    - frontend/node_modules
+
+variables:
+  VERSION: ${CI_PIPELINE_ID}
+
+stages:
+  - build
+  - release
+  - deploy
+
+build:
+  stage: build
+  image:
+    name: node:16-alpine
+  script:
+    - cd frontend
+    - npm install
+    - npm run build
+ 
+release:
+  stage: release
+  image:
+    name: gcr.io/kaniko-project/executor:v1.9.0-debug
+    entrypoint: [ "" ]
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context "${CI_PROJECT_DIR}/frontend" --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile" --destination "${CI_REGISTRY_IMAGE}/momo-frontend:${VERSION}" --cache=true  
+#1232f57fe2c
+deploy:
+  stage: deploy
+  image: alpine:3.18
+  when: manual
+  before_script:
+    - apk add openssh-client bash docker-compose
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh 
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
+  script:
+    - |
+      cat > deploy.env << EOF
+      VERSION=${CI_PIPELINE_ID}
+      CI_REGISTRY_USER=$CI_REGISTRY_USER
+      CI_REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD
+      CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}
+      DB_URI=mongodb://std-038-37:Testusr1234@rs01/rc1d-f7m5q8c86biflt0f.mdb.yandexcloud.net:27018/std-038-37?tls=true
+      VUE_APP_API_URL=http://localhost:8081
+      EOF
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - scp -o StrictHostKeyChecking=no deploy.env docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/
+    - ssh ${DEV_USER}@${DEV_HOST} "
+        cd /tmp/ &&
+        docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
+        docker-compose --env-file deploy.env pull frontend &&
+        docker network create monitoring || true &&
+        docker-compose --env-file deploy.env up -d --force-recreate frontend &&
+        docker ps
+      "

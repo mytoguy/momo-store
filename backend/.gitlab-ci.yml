@@ -1,0 +1,79 @@
+cache:
+  paths:
+    - ${CI_PROJECT_DIR}/.m2/repository
+
+variables:
+  VERSION: ${CI_PIPELINE_ID}
+  MAVEN_REPO_PATH: ${CI_PROJECT_DIR}/.m2/repository
+  JAVA_OPTS: -XX:MaxRAMPercentage=90
+
+stages:
+  - build
+  - release
+  - deploy
+
+build:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.9.0-debug
+    entrypoint: [""]
+  #пере2енны13j5I_j rfEG2kTRY_USEnR, CI_REGISTRY_PASSWORD, CI_REGISTRY генерятся Гитлабом, их задавать не надо
+  script:
+    - echo "Building Docker image with tag:${CI_REGISTRY_IMAGE}/sausage-backend:$CI_COMMIT_SHA"
+    - ls -la ${CI_PROJECT_DIR}
+    - ls -la ${CI_PROJECT_DIR}/backend
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/backend"
+      --dockerfile "${CI_PROJECT_DIR}/backend/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}/momo-backend:$CI_COMMIT_SHA"
+      --build-arg VERSION=$VERSION
+      --cache=true
+
+release:
+  stage: release
+  variables: 
+    GIT_STRATEGY: none
+  image:
+    name: gcr.io/go-containerregistry/crane:debug
+    entrypoint: [ "" ]
+  cache: [ ]
+  before_script:
+    - crane auth login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - crane tag $CI_REGISTRY_IMAGE/momo-backend:$CI_COMMIT_SHA $VERSION
+
+deploy:
+  stage: deploy
+  image: alpine:3.18
+  environment:
+    name: production/momo-backend
+  when: manual
+  before_script:
+    - apk add openssh-client bash docker-compose
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - ssh-keyscan -H ${DEV_HOST} >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+  
+    - |
+      cat > deploy.env << EOF
+      VERSION=${CI_PIPELINE_ID}
+      CI_REGISTRY_USER=$CI_REGISTRY_USER
+      CI_REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD
+      CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}
+      DB_URI=mongodb://std-038-37:Testusr1234@rs01/rc1d-f7m5q8c86biflt0f.mdb.yandexcloud.net:27018/std-038-37?tls=true
+      VUE_APP_API_URL=http://localhost:8081
+      EOF
+    - scp deploy.env docker-compose.yml ${DEV_USER}@${DEV_HOST}:/tmp/
+    - ssh ${DEV_USER}@${DEV_HOST} "
+        cd /tmp/ &&
+        docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
+        docker-compose --env-file deploy.env pull backend &&
+        docker network create monitoring || true &&
+        docker-compose --env-file deploy.env up -d backend &&
+        docker ps
+      "
+   
+   
