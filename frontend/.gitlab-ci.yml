@@ -27,7 +27,7 @@ release:
   script:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor --context "${CI_PROJECT_DIR}/frontend" --dockerfile "${CI_PROJECT_DIR}/frontend/Dockerfile" --destination "${CI_REGISTRY_IMAGE}/momo-frontend:${VERSION}" --cache=true  
-#1232f57fe2c
+#1232f57e
 deploy:
   stage: deploy
   image: alpine:3.18
@@ -45,7 +45,6 @@ deploy:
       CI_REGISTRY_USER=$CI_REGISTRY_USER
       CI_REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD
       CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}
-      DB_URI=mongodb://std-038-37:Testusr1234@rs01/rc1d-f7m5q8c86biflt0f.mdb.yandexcloud.net:27018/std-038-37?tls=true
       VUE_APP_API_URL=http://localhost:8081
       EOF
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
@@ -55,6 +54,7 @@ deploy:
         docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY' &&
         docker-compose --env-file deploy.env pull frontend &&
         docker network create monitoring || true &&
-        docker-compose --env-file deploy.env up -d --force-recreate frontend &&
+        docker rm -f \$(docker ps -aq --filter name=tmp_frontend_1) >/dev/null 2>&1 || true &&
+        docker-compose --env-file deploy.env up -d frontend &&
         docker ps
       "
