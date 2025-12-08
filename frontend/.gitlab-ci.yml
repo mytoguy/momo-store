@@ -45,7 +45,6 @@ deploy:
       CI_REGISTRY_USER=$CI_REGISTRY_USER
       CI_REGISTRY_PASSWORD=$CI_REGISTRY_PASSWORD
       CI_REGISTRY_IMAGE=${CI_REGISTRY_IMAGE}
-      DB_URI=mongodb://std-038-37:Testusr1234@rs01/rc1d-f7m5q8c86biflt0f.mdb.yandexcloud.net:27018/std-038-37?tls=true
       VUE_APP_API_URL=http://localhost:8081
       EOF
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
