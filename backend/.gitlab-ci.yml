@@ -47,7 +47,7 @@ deploy:
   image: alpine:3.18
   environment:
     name: production/momo-backend
-  # when: manual
+  when: manual
   before_script:
     - apk add openssh-client bash docker-compose
     - eval $(ssh-agent -s)
